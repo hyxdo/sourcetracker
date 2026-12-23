@@ -1,0 +1,41 @@
+{
+  "articles": 2,
+  "citation_links": {
+    "true_positive": 15,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "passage_matches": {
+    "examples": 9,
+    "top1": 0.8888888888888888,
+    "mrr": 0.925925925925926
+  },
+  "unsupported_flags": {
+    "true_positive": 2,
+    "false_positive": 2,
+    "false_negative": 4,
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "f1": 0.4
+  },
+  "repetition": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+  },
+  "misses": [
+    "passage ranked 3: After separation Landsat 9 reached the station in Norway after roughly eighty minutes.",
+    "unsupported citation was matched: The 2024 temperature anomaly was 2.0 degrees Celsius relative to the 1951 to 1980 baseline. -> nasa-release",
+    "unsupported citation was matched: Landsat 9 launched from Vandenberg Space Force Base in California on September 27, 2020. -> usgs-mission",
+    "unsupported citation was matched: The Landsat 9 satellite circles Earth once every 99 minutes and has a repeat cycle of 8 days. -> usgs-mission",
+    "unsupported citation was matched: Landsat 9 contacted a ground station in Iceland approximately 80 minutes after separation. -> usgs-orbit",
+    "supported citation was flagged: Landsat 9 returns to the same orbital viewing cycle every sixteen days. -> usgs-mission",
+    "supported citation was flagged: After separation Landsat 9 reached the station in Norway after roughly eighty minutes. -> usgs-orbit"
+  ]
+}
