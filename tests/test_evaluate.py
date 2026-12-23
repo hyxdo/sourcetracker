@@ -162,3 +162,18 @@ def test_an_unfilled_template_can_t_be_scored(make_index):
 def test_template_rejects_unknown_articles(make_index):
     with pytest.raises(LabelError, match="Not in the index: nope"):
         label_template(make_index(ARTICLES), ["nope"])
+
+
+@pytest.mark.parametrize("counts", [Counts(0, 1, 1), Counts(0, 1, 0), Counts(0, 0, 1)])
+def test_f1_is_zero_when_there_are_errors_but_no_true_positives(counts):
+    assert counts.f1 == 0.0
+
+
+def test_json_report_contains_counts_and_metrics(make_index):
+    report = evaluate(make_index(ARTICLES), CORRECT).to_dict()
+    assert report["citation_links"] == {
+        "true_positive": 3, "false_positive": 0, "false_negative": 0,
+        "precision": 1.0, "recall": 1.0, "f1": 1.0,
+    }
+    assert report["passage_matches"] == {"examples": 1, "top1": 1.0, "mrr": 1.0}
+    assert report["misses"] == []
