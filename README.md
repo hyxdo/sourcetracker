@@ -90,7 +90,7 @@ A conclusion is a sentence opening with a phrase like "therefore" or "these find
 | `audit` | Report unmatched citations, loops, unsupported conclusions, and the riskiest sources |
 | `trace ARTICLE` | Map an article's citations in both directions |
 | `label-template ARTICLE...` | Create a blank label file to fill in by hand |
-| `evaluate LABELS` | Score the index against labeled articles |
+| `evaluate LABELS [--json]` | Score the index against labeled articles |
 
 Markdown files can start with `id`, `title`, `url`, and `published` frontmatter. Citations are links, `[anchor](target)`, or bare markers, `[@id]` and `[@a; @b]`. A target is a URL or another article's id. HTML files are read from their `<article>` or `<main>` element when they have one.
 
@@ -109,7 +109,10 @@ Markdown files can start with `id`, `title`, `url`, and `published` frontmatter.
 sourcetracker label-template some-article another-article -o labels.json
 # Fill in labels.json by hand
 sourcetracker evaluate labels.json
+sourcetracker evaluate labels.json --json > evaluation.json
 ```
+
+The JSON report includes raw counts, metrics and disagreements. Undefined metrics are `null`; F1 is zero when there are errors but no true positives.
 
 The template leaves out scores and suggested passages so the tool's answers can't steer the labels.
 

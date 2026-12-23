@@ -147,3 +147,15 @@ def test_missing_corpus_is_a_clean_error(tmp_path, capsys):
     code, _, err = run(capsys, "build", str(tmp_path / "missing"), "--embedder", "hashing", "--db", str(tmp_path / "x.db"))
     assert code == 2
     assert "not found" in err
+
+
+def test_evaluate_json_output(database, capsys):
+    code, out, err = run(capsys, "evaluate", str(LABELS), "--db", database, "--json")
+    assert code == 0
+    assert not err
+    report = json.loads(out)
+    assert report["articles"] > 0
+    assert set(report["citation_links"]) == {
+        "true_positive", "false_positive", "false_negative", "precision", "recall", "f1",
+    }
+    assert isinstance(report["misses"], list)

@@ -51,10 +51,8 @@ class Counts:
 
     @property
     def f1(self) -> float | None:
-        p, r = self.precision, self.recall
-        if p is None or r is None or p + r == 0:
-            return None
-        return 2 * p * r / (p + r)
+        denominator = 2 * self.true_positive + self.false_positive + self.false_negative
+        return 2 * self.true_positive / denominator if denominator else None
 
 
 @dataclass(frozen=True)
@@ -67,6 +65,31 @@ class Report:
     unsupported_flags: Counts
     repetition: Counts
     misses: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        """Return an evaluation report with numeric metrics and explicit nulls."""
+        def metrics(counts: Counts) -> dict:
+            return {
+                "true_positive": counts.true_positive,
+                "false_positive": counts.false_positive,
+                "false_negative": counts.false_negative,
+                "precision": counts.precision,
+                "recall": counts.recall,
+                "f1": counts.f1,
+            }
+
+        return {
+            "articles": self.articles,
+            "citation_links": metrics(self.citation_links),
+            "passage_matches": {
+                "examples": self.passage_examples,
+                "top1": self.passage_top1,
+                "mrr": self.passage_mrr,
+            },
+            "unsupported_flags": metrics(self.unsupported_flags),
+            "repetition": metrics(self.repetition),
+            "misses": self.misses,
+        }
 
     def to_text(self) -> str:
         def ratio(value: float | None) -> str:
