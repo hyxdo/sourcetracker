@@ -194,7 +194,8 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     except json.JSONDecodeError as error:
         raise LabelError(f"{args.labels} is not valid JSON: {error}") from error
     with Index.open(Path(args.db)) as index:
-        print(evaluate(index, labels).to_text())
+        report = evaluate(index, labels)
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False) if args.json else report.to_text())
     return 0
 
 
@@ -244,6 +245,7 @@ def _parser() -> argparse.ArgumentParser:
 
     score = command("evaluate", _cmd_evaluate, "Score the index against labeled articles.")
     score.add_argument("labels")
+    score.add_argument("--json", action="store_true", help="Output a machine-readable JSON report.")
 
     template = command("label-template", _cmd_label_template, "Create a blank label file to fill in by hand.")
     template.add_argument("articles", nargs="+", metavar="ARTICLE")
