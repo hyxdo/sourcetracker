@@ -88,11 +88,23 @@ A conclusion is a sentence opening with a phrase like "therefore" or "these find
 | `search QUERY` | Find passages and show who cites or repeats them |
 | `remove SOURCE...` | Show what depends on an article or URL, without changing the index |
 | `audit` | Report unmatched citations, loops, unsupported conclusions, and the riskiest sources |
+| `review` | Inspect ranked source passages for questionable citations |
 | `trace ARTICLE` | Map an article's citations in both directions |
 | `label-template ARTICLE...` | Create a blank label file to fill in by hand |
 | `evaluate LABELS [--json]` | Score the index against labeled articles |
 
 Markdown files can start with `id`, `title`, `url`, and `published` frontmatter. Citations are links, `[anchor](target)`, or bare markers, `[@id]` and `[@a; @b]`. A target is a URL or another article's id. HTML files are read from their `<article>` or `<main>` element when they have one.
+
+## Reviewing citations
+
+Use the read-only review command to inspect unmatched and external citations, including rejected candidate passages rather than only accepted matches:
+
+```bash
+sourcetracker review
+sourcetracker review --article policy-brief --status all --top-k 3 --json
+```
+
+Results show the stored citation status, candidate passage text, similarity, and any numerical disagreement heuristic. A high score is not proof that a passage supports the claim. External citations are listed without candidate passages because their source is not indexed. The JSON response includes total and returned counts; use `--limit` to expand the queue.
 
 ## Measuring accuracy
 

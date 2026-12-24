@@ -15,6 +15,7 @@ from .evaluate import LabelError, evaluate, label_template
 from .graph import LOST, SupportGraph, citation_loops, reachable
 from .link import citation_edges, resolve_targets
 from .parse import citation_key
+from .review import REVIEW_STATUSES, review_citations
 from .search import search
 from .store import EXTERNAL, MATCHED, SELF, UNMATCHED, Index
 
@@ -117,7 +118,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
 
     unmatched = [c for c in citations if c.status == UNMATCHED]
     if unmatched:
-        print(f"\nCited source has no passage backing the claim ({len(unmatched)}):")
+        print(f"\nCited source needs review (no accepted passage) ({len(unmatched)}):")
         for citation in unmatched:
             claim = claims[citation.claim_id]
             print(f"  {claim.article_id} -> {citation.target_article_id}: {_clip(claim.text)}")
@@ -152,6 +153,33 @@ def _cmd_audit(args: argparse.Namespace) -> int:
                 f"  [{link.score:.3f}] {claim.article_id} resembles "
                 f"{passages[link.passage_id].article_id}: {_clip(claim.text)}"
             )
+    return 0
+
+
+def _cmd_review(args: argparse.Namespace) -> int:
+    with Index.open(Path(args.db)) as index:
+        report = review_citations(
+            index, article_id=args.article, status=args.status,
+            top_k=args.top_k, limit=args.limit,
+        )
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print(f"Reviewing {report['returned']} of {report['total']} citations.")
+    print("Similarity scores are not probabilities of factual support.")
+    for item in report["citations"]:
+        print(f"\n[{item['stored_status']}] {item['article']} -> {item['target']}")
+        print(f"  Claim: {item['claim']}")
+        if not item["candidates"]:
+            print("  No indexed candidate evidence.")
+        for rank, candidate in enumerate(item["candidates"], 1):
+            flags = []
+            if candidate["numerical_disagreement"]:
+                flags.append("numerical disagreement heuristic")
+            if candidate["selected_at_build"]:
+                flags.append("selected at build")
+            note = f" ({', '.join(flags)})" if flags else ""
+            print(f"  {rank}. [{candidate['similarity']:.3f}]{note} {candidate['passage']}")
     return 0
 
 
@@ -239,6 +267,13 @@ def _parser() -> argparse.ArgumentParser:
 
     audit = command("audit", _cmd_audit, "Report weak citations, loops, and the riskiest sources.")
     audit.add_argument("--limit", type=int, default=10)
+
+    review = command("review", _cmd_review, "Inspect cited passages and review questionable links.")
+    review.add_argument("--article", help="only citations from this article")
+    review.add_argument("--status", choices=REVIEW_STATUSES, default="needs-review")
+    review.add_argument("--top-k", type=int, default=3)
+    review.add_argument("--limit", type=int, default=50)
+    review.add_argument("--json", action="store_true", help="output the review queue as JSON")
 
     trace = command("trace", _cmd_trace, "Map an article's citations in both directions.")
     trace.add_argument("article")
