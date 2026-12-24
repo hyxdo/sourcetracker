@@ -1,0 +1,47 @@
+name: SciFact evaluation
+
+on:
+  push:
+    branches: [scifact-evaluation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download published SciFact dataset
+        run: |
+          curl --fail --location --retry 3 https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz -o /tmp/scifact.tar.gz
+          mkdir -p /tmp/scifact
+          tar -xzf /tmp/scifact.tar.gz -C /tmp/scifact
+          find /tmp/scifact -name corpus.jsonl -o -name claims_dev.jsonl
+      - name: Install hashing baseline
+        run: pip install -e .
+      - name: Hashing evaluation
+        run: |
+          python benchmarks/scifact/run.py --corpus "$(find /tmp/scifact -name corpus.jsonl -print -quit)" --claims "$(find /tmp/scifact -name claims_dev.jsonl -print -quit)" --embedder hashing --output results/hashing.json
+      - name: Install CPU inference stack
+        run: |
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install "sentence-transformers==3.4.1" "transformers==4.48.3" sentencepiece protobuf
+      - name: MiniLM and experimental NLI evaluation
+        run: |
+          python benchmarks/scifact/run.py --corpus "$(find /tmp/scifact -name corpus.jsonl -print -quit)" --claims "$(find /tmp/scifact -name claims_dev.jsonl -print -quit)" --embedder minilm --nli --output results/minilm.json
+      - name: Preserve reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scifact-evaluation
+          path: results/*.json
+          if-no-files-found: warn
