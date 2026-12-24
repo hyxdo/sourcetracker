@@ -28,3 +28,15 @@ python benchmarks/scifact/run.py --corpus data/corpus.jsonl --claims data/claims
 ```
 
 The GitHub Actions workflow uses pinned CPU inference dependencies. Input SHA-256 hashes and per-example prediction metadata are saved alongside the summary for reproducibility. Model weights are downloaded from their published repositories on first use. The benchmark is exploratory: no claim of factual verification reliability follows from this evaluation alone.
+
+## Results (2026-12-24)
+
+[Completed GitHub Actions run](https://github.com/hyxdo/sourcetracker/actions/runs/51552680072) tested 339 distinct cited pairs across 300 claims: 138 SUPPORT, 71 CONTRADICT, and 130 NO_EVIDENCE. [Raw summaries](.) include input hashes; the [workflow artifact](https://github.com/hyxdo/sourcetracker/actions/runs/51552680072/artifacts/17755165218) contains per-pair results.
+
+| Method | Unsupported precision | Unsupported recall | Unsupported F1 | Accuracy | False positives |
+|---|---:|---:|---:|---:|---:|
+| Hashing + numeric check | 67.2% | 80.6% | 73.3% | 65.2% | 79/138 |
+| MiniLM + numeric check | 92.6% | 24.9% | 39.2% | 54.3% | 4/138 |
+| MiniLM + experimental NLI | 66.0% | 96.5% | 78.4% | 68.4% | 100/138 |
+
+The numeric check did not change predictions on these pairs. MiniLM retrieved an annotated evidence sentence first in 55.5% of 209 evidence-bearing pairs, versus 46.9% for hashing. Top-three evidence recall was 82.3% versus 78.9%. NLI made fewer unsupported-label misses (7 vs. 151 for MiniLM alone), but it incorrectly flagged 100 supported pairs. It must not be enabled by default on the strength of this result. The next experiment should calibrate an abstaining verifier on a separate training partition and test it on an untouched split; this dev evaluation has already been observed.

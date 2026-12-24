@@ -3,6 +3,10 @@ name: SciFact evaluation
 on:
   push:
     branches: [scifact-evaluation]
+    paths:
+      - 'benchmarks/scifact/run.py'
+      - 'src/**'
+      - 'pyproject.toml'
   workflow_dispatch:
 
 permissions:

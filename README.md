@@ -6,7 +6,7 @@ An article can cite a source that doesn't say what the article claims, or repeat
 
 Built with Python, NumPy, sentence embeddings, graph algorithms, and SQLite.
 
-> Early development. Two small, constructed evaluations based on public NASA and USGS references are available under [benchmarks](benchmarks/). Results do not establish accuracy on natural articles.
+> Early development. Two small, constructed evaluations and a published SciFact known-document evaluation are available under [benchmarks](benchmarks/). Results do not establish accuracy on natural articles.
 
 ## Try it
 
@@ -119,6 +119,8 @@ The template leaves out scores and suggested passages so the tool's answers can'
 `examples/labels.json` only demonstrates the format. The sample corpus was written alongside the code, so scores on it show that the pipeline runs and say nothing about accuracy.
 
 See the [numeric pilot](benchmarks/numeric_pilot/README.md) for a before/after evaluation of a conservative numerical disagreement check. Rebuild the index after updating to apply the check.
+
+The [SciFact evaluation](benchmarks/scifact/README.md) measures retrieval and unsupported-citation flags on 339 cited claim/abstract pairs. A MiniLM + experimental NLI model caught 194/201 unsupported pairs but incorrectly flagged 100/138 supported pairs. NLI is not enabled in the production pipeline.
 
 ## Known limits
 
