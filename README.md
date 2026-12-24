@@ -6,7 +6,7 @@ An article can cite a source that doesn't say what the article claims, or repeat
 
 Built with Python, NumPy, sentence embeddings, graph algorithms, and SQLite.
 
-> Early development. The pipeline works end to end on the included sample, but it hasn't been measured on real articles yet. See [Measuring accuracy](#measuring-accuracy).
+> Early development. Two small, constructed evaluations based on public NASA and USGS references are available under [benchmarks](benchmarks/). Results do not establish accuracy on natural articles.
 
 ## Try it
 
@@ -58,8 +58,8 @@ These are stored in separate tables, so text similarity can never be counted as 
 
 | Relationship | Meaning | Counts as support? |
 |---|---|---|
-| Matched citation | The claim cites an article, and a passage there backs it | Yes |
-| Unmatched citation | The claim cites an article, but no passage there backs it | No, and it gets flagged |
+| Matched citation | A cited passage passes similarity and numerical consistency checks | Yes (heuristic) |
+| Unmatched citation | The best cited passage fails a check and needs review | No, and it gets flagged |
 | Outside the corpus | The cited page isn't indexed, so it can't be checked | Assumed, and reported separately |
 | Repetition | Similar text with no citation path connecting the two | Never |
 
@@ -118,9 +118,11 @@ The template leaves out scores and suggested passages so the tool's answers can'
 
 `examples/labels.json` only demonstrates the format. The sample corpus was written alongside the code, so scores on it show that the pipeline runs and say nothing about accuracy.
 
+See the [numeric pilot](benchmarks/numeric_pilot/README.md) for a before/after evaluation of a conservative numerical disagreement check. Rebuild the index after updating to apply the check.
+
 ## Known limits
 
-- **Similarity isn't entailment.** Embeddings measure whether two sentences are about the same thing. A source saying the opposite of a claim can still score as a match.
+- **Similarity isn't entailment.** Embeddings measure whether two sentences are about the same thing. A source saying the opposite of a claim can still score as a match. The numerical check catches some same-unit discrepancies; it cannot establish entailment or reliably distinguish different quantities with similar wording.
 - **Premise selection is a heuristic.** It relies on similarity alone, so a conclusion can be tied to a claim it doesn't logically use, or miss one it does.
 - **The thresholds aren't validated.** The current values for `minilm` were chosen by inspecting scores on the small sample corpus. They should be tuned on labeled real articles, and all three can be set on `build`.
 - **Some citation styles aren't read yet.** Numbered footnotes that link to a reference list within the same page are ignored.

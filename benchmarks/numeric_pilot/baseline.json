@@ -1,0 +1,49 @@
+{
+  "articles": 3,
+  "citation_links": {
+    "true_positive": 28,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "passage_matches": {
+    "examples": 14,
+    "top1": 0.9285714285714286,
+    "mrr": 0.9642857142857143
+  },
+  "unsupported_flags": {
+    "true_positive": 3,
+    "false_positive": 3,
+    "false_negative": 11,
+    "precision": 0.5,
+    "recall": 0.21428571428571427,
+    "f1": 0.3
+  },
+  "repetition": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+  },
+  "misses": [
+    "passage ranked 2: Mars does not have a ring system.",
+    "unsupported citation was matched: An increase of one magnitude unit corresponds to a hundredfold increase in measured amplitude. -> earthquakes",
+    "unsupported citation was matched: A one-unit magnitude increase releases approximately 16 times as much energy. -> earthquakes",
+    "unsupported citation was matched: Shaking intensity is identical at all locations for the same earthquake. -> earthquakes",
+    "unsupported citation was matched: The United States uses the Richter Intensity Scale. -> earthquakes",
+    "unsupported citation was matched: Mars has a radius of 4000 kilometers. -> mars",
+    "unsupported citation was matched: A Martian year corresponds to 600 Earth days. -> mars",
+    "unsupported citation was matched: Mars has three moons named Phobos, Deimos and Europa. -> mars",
+    "unsupported citation was matched: Mars currently has rings. -> mars",
+    "unsupported citation was matched: Webb launched on December 25, 2022. -> webb",
+    "unsupported citation was matched: The primary mirror measures 8.5 meters across. -> webb",
+    "unsupported citation was matched: The main mirror is made of aluminum coated with gold. -> webb",
+    "supported citation was flagged: The shaking intensity is not identical everywhere for a single event. -> earthquakes",
+    "supported citation was flagged: Mars does not have a ring system. -> mars",
+    "supported citation was flagged: The sunshield has 5 layers. -> webb"
+  ]
+}

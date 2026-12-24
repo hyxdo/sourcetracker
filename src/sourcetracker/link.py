@@ -11,6 +11,7 @@ import numpy as np
 
 from .embed import Thresholds
 from .graph import reachable
+from .numeric import numerical_disagreement
 from .parse import url_key
 from .store import EXTERNAL, MATCHED, SELF, UNMATCHED, ArticleRow, CitationRow, ClaimRow, Index
 
@@ -93,7 +94,13 @@ def _link_citations(index: Index, matcher: PassageMatcher, threshold: float) -> 
         else:
             ranked = matcher.rank(matcher.claim_vector(citation.claim_id), target_article)
             best = ranked[0] if ranked else None
-            if best is not None and best.score >= threshold:
+            if (
+                best is not None
+                and best.score >= threshold
+                and not numerical_disagreement(
+                    claims[citation.claim_id].text, claims[best.evidence_claim_id].text
+                )
+            ):
                 index.resolve_citation(
                     citation.id, target_article, MATCHED, best.passage_id,
                     best.evidence_claim_id, best.score,
