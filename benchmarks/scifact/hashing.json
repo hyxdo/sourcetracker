@@ -1,0 +1,48 @@
+{
+  "pairs": 339,
+  "claims": 300,
+  "labels": {
+    "NO_EVIDENCE": 130,
+    "SUPPORT": 138,
+    "CONTRADICT": 71
+  },
+  "retrieval": {
+    "labeled_pairs": 209,
+    "top1": 0.4688995215311005,
+    "recall_at_3": 0.7894736842105263,
+    "mrr": 0.6488074179940209
+  },
+  "unsupported_flags": {
+    "similarity_support": {
+      "tp": 162,
+      "fp": 79,
+      "fn": 39,
+      "tn": 59,
+      "precision": 0.6721991701244814,
+      "recall": 0.8059701492537313,
+      "f1": 0.7330316742081447,
+      "accuracy": 0.6519174041297935,
+      "contradiction_recall": 0.6338028169014085,
+      "no_evidence_recall": 0.9
+    },
+    "guard_support": {
+      "tp": 162,
+      "fp": 79,
+      "fn": 39,
+      "tn": 59,
+      "precision": 0.6721991701244814,
+      "recall": 0.8059701492537313,
+      "f1": 0.7330316742081447,
+      "accuracy": 0.6519174041297935,
+      "contradiction_recall": 0.6338028169014085,
+      "no_evidence_recall": 0.9
+    }
+  },
+  "embedder": "hashing",
+  "match_threshold": 0.25,
+  "nli_model": null,
+  "inputs_sha256": {
+    "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+    "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217"
+  }
+}
