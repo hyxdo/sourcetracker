@@ -13,7 +13,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 
 from run import examples_from_records, metric, rank_candidates, read_jsonl
 from sourcetracker.embed import get_embedder
@@ -159,6 +158,7 @@ def main():
 
     import torch
     from sentence_transformers import CrossEncoder
+    from sklearn.linear_model import LogisticRegression
     torch.set_num_threads(2)
     embedder = get_embedder("minilm")
     model = CrossEncoder(MODEL, device="cpu", max_length=512)
