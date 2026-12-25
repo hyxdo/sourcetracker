@@ -15,6 +15,7 @@ from .evaluate import LabelError, evaluate, label_template
 from .graph import LOST, SupportGraph, citation_loops, reachable
 from .link import citation_edges, resolve_targets
 from .parse import citation_key
+from .evidence import METHODS
 from .review import REVIEW_STATUSES, review_citations
 from .search import search
 from .store import EXTERNAL, MATCHED, SELF, UNMATCHED, Index
@@ -161,6 +162,7 @@ def _cmd_review(args: argparse.Namespace) -> int:
         report = review_citations(
             index, article_id=args.article, status=args.status,
             top_k=args.top_k, limit=args.limit,
+            bundle_size=args.bundle_size, bundle_method=args.bundle_method,
         )
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -180,6 +182,10 @@ def _cmd_review(args: argparse.Namespace) -> int:
                 flags.append("selected at build")
             note = f" ({', '.join(flags)})" if flags else ""
             print(f"  {rank}. [{candidate['similarity']:.3f}]{note} {candidate['passage']}")
+        if item.get("evidence_bundle"):
+            print(f"  Evidence bundle ({item['bundle_method']}, source order):")
+            for sentence in item["evidence_bundle"]:
+                print(f"    [{sentence['similarity']:.3f}] {sentence['sentence']}")
     return 0
 
 
@@ -273,6 +279,8 @@ def _parser() -> argparse.ArgumentParser:
     review.add_argument("--status", choices=REVIEW_STATUSES, default="needs-review")
     review.add_argument("--top-k", type=int, default=3)
     review.add_argument("--limit", type=int, default=50)
+    review.add_argument("--bundle-size", type=int, default=0, help="retrieve this many source sentences (0 disables)")
+    review.add_argument("--bundle-method", choices=METHODS, default="hybrid")
     review.add_argument("--json", action="store_true", help="output the review queue as JSON")
 
     trace = command("trace", _cmd_trace, "Map an article's citations in both directions.")
@@ -303,3 +311,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
