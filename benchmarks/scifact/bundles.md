@@ -15,3 +15,20 @@ No gold evidence is used to select the bundles. The source document is given, so
 python benchmarks/scifact/bundles.py --corpus data/corpus.jsonl --claims data/claims_dev.jsonl --embedder hashing --output results/bundles-hashing.json
 python benchmarks/scifact/bundles.py --corpus data/corpus.jsonl --claims data/claims_dev.jsonl --embedder minilm --output results/bundles-minilm.json
 ```
+
+## Results (2026-12-25)
+
+[Completed evaluation](https://github.com/hyxdo/sourcetracker/actions/runs/51742067690) and [per-pair artifact](https://github.com/hyxdo/sourcetracker/actions/runs/51742067690/artifacts/17831576644). 339 cited pairs; 209 pairs had gold evidence, and only 14 required multiple sentences in every annotated rationale.
+
+| Embedder and selection | Any gold sentence | Complete rationale | Complete, multi-sentence only |
+|---|---:|---:|---:|
+| Hashing / semantic | 78.9% | 75.1% | 5/14 |
+| Hashing / hybrid | 82.3% | 78.0% | 5/14 |
+| Hashing / contiguous | 66.5% | 65.1% | 7/14 |
+| MiniLM / semantic | 82.3% | 78.5% | 5/14 |
+| MiniLM / hybrid | 86.1% | 82.8% | 6/14 |
+| MiniLM / contiguous | 73.2% | 71.8% | 8/14 |
+
+MiniLM hybrid fusion retrieved at least one gold sentence for 180/209 pairs and a complete rationale for 173/209, compared with 172/209 and 164/209 using semantic ranking alone. Contiguous retrieval recovered more complete multi-sentence rationales but lost recall overall. The 14-pair subset is too small to establish superiority. These retrieval metrics do not establish citation correctness or fact-verification accuracy.
+
+The exact reports are stored in [bundles-hashing.json](bundles-hashing.json) and [bundles-minilm.json](bundles-minilm.json).

@@ -1,0 +1,59 @@
+{
+  "embedder": "minilm",
+  "size": 3,
+  "pairs": 339,
+  "methods": {
+    "semantic": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.8229665071770335,
+        "complete_rationale": 0.784688995215311,
+        "best_rationale_recall": 0.8038277511961722,
+        "union_precision": 0.34768740031897966
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.9285714285714286,
+        "complete_rationale": 0.35714285714285715,
+        "best_rationale_recall": 0.6428571428571429,
+        "union_precision": 0.47619047619047616
+      }
+    },
+    "hybrid": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.861244019138756,
+        "complete_rationale": 0.8277511961722488,
+        "best_rationale_recall": 0.842902711323764,
+        "union_precision": 0.35725677830941027
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.9285714285714286,
+        "complete_rationale": 0.42857142857142855,
+        "best_rationale_recall": 0.6547619047619048,
+        "union_precision": 0.4761904761904762
+      }
+    },
+    "contiguous": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.7320574162679426,
+        "complete_rationale": 0.7177033492822966,
+        "best_rationale_recall": 0.7256778309409888,
+        "union_precision": 0.3221690590111646
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.7142857142857143,
+        "complete_rationale": 0.5714285714285714,
+        "best_rationale_recall": 0.6547619047619049,
+        "union_precision": 0.4761904761904763
+      }
+    }
+  },
+  "inputs_sha256": {
+    "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+    "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217"
+  }
+}

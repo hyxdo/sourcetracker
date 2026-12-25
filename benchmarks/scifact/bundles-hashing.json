@@ -1,0 +1,59 @@
+{
+  "embedder": "hashing",
+  "size": 3,
+  "pairs": 339,
+  "methods": {
+    "semantic": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.7894736842105263,
+        "complete_rationale": 0.7511961722488039,
+        "best_rationale_recall": 0.7703349282296651,
+        "union_precision": 0.32695374800638
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.8571428571428571,
+        "complete_rationale": 0.35714285714285715,
+        "best_rationale_recall": 0.6071428571428571,
+        "union_precision": 0.45238095238095244
+      }
+    },
+    "hybrid": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.8229665071770335,
+        "complete_rationale": 0.7799043062200957,
+        "best_rationale_recall": 0.8006379585326954,
+        "union_precision": 0.33811802232854915
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.9285714285714286,
+        "complete_rationale": 0.35714285714285715,
+        "best_rationale_recall": 0.6309523809523808,
+        "union_precision": 0.4523809523809524
+      }
+    },
+    "contiguous": {
+      "all_evidence_bearing": {
+        "pairs": 209,
+        "any_gold": 0.6650717703349283,
+        "complete_rationale": 0.6507177033492823,
+        "best_rationale_recall": 0.6578947368421053,
+        "union_precision": 0.29027113237639574
+      },
+      "multi_sentence_only": {
+        "pairs": 14,
+        "any_gold": 0.6428571428571429,
+        "complete_rationale": 0.5,
+        "best_rationale_recall": 0.5714285714285714,
+        "union_precision": 0.380952380952381
+      }
+    }
+  },
+  "inputs_sha256": {
+    "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+    "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217"
+  }
+}
