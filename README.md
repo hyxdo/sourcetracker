@@ -17,13 +17,28 @@ git clone https://github.com/hyxdo/sourcetracker.git
 cd sourcetracker
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[embeddings,dev]"
-sourcetracker build examples/corpus
-sourcetracker audit
-sourcetracker remove harbor-survey
+pip install -e .
+sourcetracker check examples/corpus
 ```
 
-The first build downloads the [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) model. To skip it, install without the `embeddings` extra and pass `--embedder hashing`. That embedder only compares shared words, so it can't recognize a paraphrase.
+Open `sourcetracker-report.html` in your browser. The report groups citations needing review, sources outside the corpus, candidate matches, source dependencies, and possible uncited repetition. It includes document passages and needs no server or persistent database.
+
+To check your own documents, put Markdown or saved HTML articles and their cited sources in a folder. Link to the source URL or document ID using Markdown links or `[@id]` markers.
+
+```bash
+sourcetracker check my-articles -o report.html
+```
+
+The report must be outside the input folder so it is not indexed on subsequent runs. The default hashing embedder runs offline and compares shared words; it can miss paraphrases. For semantic matching:
+
+```bash
+pip install -e ".[embeddings]"
+sourcetracker check my-articles --embedder minilm -o report.html --force
+```
+
+The first MiniLM run downloads the [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) model. Review before sharing the report because it contains document excerpts. To replace any existing report, use `--force`.
+
+For the full terminal workflow, use `sourcetracker build examples/corpus --embedder hashing`, then `sourcetracker audit` or `sourcetracker remove harbor-survey`.
 
 `examples/corpus` is a fictional town's reef, invented to contain one of each problem SourceTracker looks for.
 
@@ -84,6 +99,7 @@ A conclusion is a sentence opening with a phrase like "therefore" or "these find
 
 | Command | |
 |---|---|
+| `check CORPUS` | Generate a standalone HTML report with one command |
 | `build CORPUS` | Index a folder of Markdown and HTML articles |
 | `search QUERY` | Find passages and show who cites or repeats them |
 | `remove SOURCE...` | Show what depends on an article or URL, without changing the index |
