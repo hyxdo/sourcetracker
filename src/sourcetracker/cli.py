@@ -8,6 +8,7 @@ import sys
 from collections import Counter, defaultdict
 from dataclasses import replace
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .build import build_index
 from .embed import EMBEDDERS, EmbedderUnavailable, get_embedder
@@ -17,6 +18,7 @@ from .link import citation_edges, resolve_targets
 from .parse import citation_key
 from .evidence import METHODS
 from .review import REVIEW_STATUSES, review_citations
+from .report import render_report
 from .search import search
 from .store import EXTERNAL, MATCHED, SELF, UNMATCHED, Index
 
@@ -41,6 +43,28 @@ def _cmd_build(args: argparse.Namespace) -> int:
         f"Indexed {summary.articles} articles: {summary.passages} passages, "
         f"{summary.claims} sentences, {summary.citations} citations -> {args.db}"
     )
+    return 0
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    corpus = Path(args.corpus).resolve()
+    output = Path(args.output).resolve()
+    if output.is_relative_to(corpus):
+        raise ValueError("Choose a report path outside the input folder so it is not indexed on the next run.")
+    if output.exists() and not args.force:
+        raise ValueError(f"{output} already exists. Use --force to replace it.")
+    if not output.parent.is_dir():
+        raise ValueError(f"Output directory does not exist: {output.parent}")
+    embedder = get_embedder(args.embedder)
+    with TemporaryDirectory(prefix="sourcetracker-") as directory:
+        database = Path(directory) / "index.db"
+        summary = build_index(corpus, database, embedder)
+        with Index.open(database) as index:
+            report = render_report(index)
+    with output.open("w" if args.force else "x", encoding="utf-8") as file:
+        file.write(report)
+    print(f"Checked {summary.articles} documents and {summary.citations} citations.")
+    print(f"Open the report in your browser: {output}")
     return 0
 
 
@@ -264,6 +288,14 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--similar-threshold", type=float, help="score for uncited text to count as repetition")
     build.add_argument("--premise-threshold", type=float, help="score for a cited claim to support a conclusion")
 
+    check = commands.add_parser("check", help="Check a folder and create a readable HTML report.")
+    check.set_defaults(handler=_cmd_check)
+    check.add_argument("corpus", help="folder of Markdown or HTML documents")
+    check.add_argument("-o", "--output", default="sourcetracker-report.html")
+    check.add_argument("--embedder", choices=sorted(EMBEDDERS), default="hashing",
+                       help="hashing runs offline; minilm requires the embeddings extra")
+    check.add_argument("--force", action="store_true", help="replace an existing report")
+
     find = command("search", _cmd_search, "Find passages and show who cites or repeats them.")
     find.add_argument("query")
     find.add_argument("--limit", type=int, default=5)
@@ -304,11 +336,12 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         return args.handler(args)
-    except (FileNotFoundError, ValueError, EmbedderUnavailable) as error:
+    except (OSError, ValueError, EmbedderUnavailable) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
