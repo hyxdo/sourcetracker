@@ -106,6 +106,8 @@ sourcetracker review --article policy-brief --status all --top-k 3 --json
 
 Results show the stored citation status, candidate passage text, similarity, and any numerical disagreement heuristic. A high score is not proof that a passage supports the claim. External citations are listed without candidate passages because their source is not indexed. The JSON response includes total and returned counts; use `--limit` to expand the queue.
 
+Use `--bundle-size 3 --bundle-method hybrid` to select three evidence sentences in source order using lexical and semantic rank fusion. The `semantic` and `contiguous` alternatives are available too. This optional read-only view does not change build-time citation decisions. See the [evidence bundle benchmark](benchmarks/scifact/bundles.md).
+
 ## Measuring accuracy
 
 `evaluate` compares the index with labels written by someone who read the articles:
