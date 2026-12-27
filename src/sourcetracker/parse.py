@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 MAX_PASSAGE_SENTENCES = 3
 MARKDOWN_SUFFIXES = {".md", ".markdown", ".txt"}
@@ -320,7 +320,7 @@ class _HTMLExtractor(HTMLParser):
             elif name == "og:url":
                 self.url = self.url or values.get("content")
         elif tag == "link" and values.get("rel", "").lower() == "canonical":
-            self.url = values.get("href") or self.url
+            self.url = urljoin(self.url or "", values["href"]) if values.get("href") else self.url
         if self._skip_depth:
             return
         if tag in self.MAIN:
@@ -333,7 +333,10 @@ class _HTMLExtractor(HTMLParser):
             self._flush()
             self._in_block = True
         elif tag == "a" and self._in_block:
-            key = citation_key(values.get("href", ""))
+            href = values.get("href", "")
+            if href and not href.startswith("#") and self.url and urlsplit(self.url).scheme in ("http", "https"):
+                href = urljoin(self.url, href)
+            key = citation_key(href)
             if key is not None:
                 self._link = (key, len(self._text))
 
@@ -424,3 +427,4 @@ def load_corpus(directory: Path) -> list[Article]:
                 raise ValueError(f"Two articles share the URL {article.url}: {urls[key]} and {article.path}")
             urls[key] = article.path
     return articles
+

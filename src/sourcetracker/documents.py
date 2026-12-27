@@ -11,7 +11,7 @@ from .report import render_report
 from .store import Index
 
 MAX_FILES = 30
-MAX_BYTES = 1_000_000
+MAX_BYTES = 3_000_000
 MAX_SENTENCES = 2_000
 
 
@@ -19,7 +19,7 @@ def check_documents(files: Sequence[tuple[str, bytes]], embedder: str = "hashing
     if not files or len(files) > MAX_FILES:
         raise ValueError(f"Select between 1 and {MAX_FILES} documents.")
     if sum(len(data) for _, data in files) > MAX_BYTES:
-        raise ValueError("Choose documents totaling at most 1 MB.")
+        raise ValueError("Choose documents totaling at most 3 MB.")
     names = set()
     with TemporaryDirectory(prefix="sourcetracker-app-") as directory:
         root = Path(directory)
@@ -46,3 +46,4 @@ def check_documents(files: Sequence[tuple[str, bytes]], embedder: str = "hashing
         build_index(corpus, database, get_embedder(embedder))
         with Index.open(database) as index:
             return render_report(index)
+
