@@ -30,7 +30,7 @@ pip install -e ".[app]"
 sourcetracker app
 ```
 
-Choose Markdown or saved HTML documents, click **Check citations**, then review or download the report. The app runs on localhost, uses temporary files, and does not upload documents to a remote service. It accepts up to 30 files, 1 MB total and 2,000 parsed sentences. It does not fetch websites automatically.
+Choose Markdown or saved HTML documents, or paste public HTTPS URLs (one per line). Click **Check citations**, then review or download the report. Only the URLs you enter are fetched; include cited sources as additional URLs or files. The app runs on localhost and uses temporary files. It accepts up to 30 documents, 3 MB total, 2,000 parsed sentences, and at most 10 URLs per check (1.5 MB per web response). It does not execute JavaScript, sign into sites, or bypass paywalls. If a page is unavailable, save a local copy and upload it. Relative web links are resolved against the page URL; redirects and canonical URLs can still cause unresolved source links.
 
 ### Command line
 

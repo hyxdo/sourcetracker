@@ -15,7 +15,7 @@ def test_upload_report():
     [("foo.pdf", b"Text.")],
     [("foo.md", b"  ")],
     [("a.md", b"Text."), ("A.md", b"Text.")],
-    [("huge.md", b"x" * 1_000_001)],
+    [("huge.md", b"x" * 3_000_001)],
 ])
 def test_reject_invalid_uploads(files):
     with pytest.raises(ValueError):
@@ -31,3 +31,4 @@ def test_app_renders():
     app.run()
     assert not app.exception
     assert app.title[0].value == "SourceTracker"
+
