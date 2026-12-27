@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -38,11 +38,25 @@ class PassageMatcher:
         for passage in index.passages():
             self._article_passages[passage.article_id].append(passage.id)
         self._passage_claims: dict[int, list[int]] = defaultdict(list)
-        for claim in index.claims():
+        self.claims = index.claims()
+        for claim in self.claims:
             self._passage_claims[claim.passage_id].append(claim.id)
 
     def claim_vector(self, claim_id: int) -> np.ndarray:
         return self._claims[self._claim_position[claim_id]]
+
+    def repetition_scores(
+        self, positions: list[int], threshold: float
+    ) -> Iterator[tuple[int, np.ndarray]]:
+        """Score queries in blocks without allocating a claims-by-claims matrix."""
+        for start in range(0, len(positions), 64):
+            block = positions[start:start + 64]
+            scores = self._claims[block] @ self._claims.T
+            for i, row in zip(block, scores):
+                # Matrix multiplication can round differently near the cutoff.
+                if np.any(np.abs(row - threshold) < 1e-5):
+                    row = self._claims @ self._claims[i]
+                yield i, row
 
     def rank(self, vector: np.ndarray, article_id: str) -> list[Match]:
         """Return the article's passages, best first.
@@ -84,7 +98,7 @@ def citation_edges(claims: list[ClaimRow], citations: list[CitationRow]) -> dict
 
 def _link_citations(index: Index, matcher: PassageMatcher, threshold: float) -> None:
     names = resolve_targets(index.articles())
-    claims = {claim.id: claim for claim in index.claims()}
+    claims = {claim.id: claim for claim in matcher.claims}
     for citation in index.citations():
         target_article = names.get(citation.target)
         if target_article is None:
@@ -129,14 +143,13 @@ def _published_before(a: str | None, b: str | None) -> bool:
     return bool(first and second) and first.group() < second.group()
 
 
-def _link_repetition(index: Index, threshold: float) -> None:
+def _link_repetition(index: Index, matcher: PassageMatcher, threshold: float) -> None:
     """Record text that resembles a claim where no citation path explains it."""
-    claims = index.claims()
+    claims = matcher.claims
     citations = index.citations()
     if not claims:
         return
     published = {article.id: article.published for article in index.articles()}
-    _, vectors = index.claim_vectors()
     edges = citation_edges(claims, citations)
     cited: dict[int, set[str]] = defaultdict(set)
     for citation in citations:
@@ -147,10 +160,9 @@ def _link_repetition(index: Index, threshold: float) -> None:
     # A claim that names a source it really matches is already attributed.
     attributed = {c.claim_id for c in citations if c.status in (MATCHED, EXTERNAL)}
     eligible = np.array([len(c.text.split()) >= MIN_REPETITION_WORDS for c in claims])
-    for i, claim in enumerate(claims):
-        if not eligible[i] or claim.id in attributed:
-            continue
-        scores = vectors @ vectors[i]
+    queries = [i for i, c in enumerate(claims) if eligible[i] and c.id not in attributed]
+    for i, scores in matcher.repetition_scores(queries, threshold):
+        claim = claims[i]
         hits: list[tuple[ClaimRow, float]] = []
         for j in np.flatnonzero((scores >= threshold) & eligible):
             other = claims[int(j)]
@@ -177,12 +189,10 @@ def _link_repetition(index: Index, threshold: float) -> None:
             index.add_similar_link(claim.id, passage_id, score)
 
 
-def _link_premises(index: Index, threshold: float) -> None:
+def _link_premises(index: Index, matcher: PassageMatcher, threshold: float) -> None:
     """Tie each conclusion to the earlier cited claims that bear on it."""
-    claims = index.claims()
+    claims = matcher.claims
     citing = {c.claim_id for c in index.citations() if c.status != SELF}
-    claim_ids, vectors = index.claim_vectors()
-    position = {claim_id: i for i, claim_id in enumerate(claim_ids)}
     by_article: dict[str, list[ClaimRow]] = defaultdict(list)
     for claim in claims:
         by_article[claim.article_id].append(claim)
@@ -192,7 +202,7 @@ def _link_premises(index: Index, threshold: float) -> None:
         for earlier in by_article[claim.article_id]:
             if earlier.ord >= claim.ord or earlier.id not in citing:
                 continue
-            score = float(vectors[position[claim.id]] @ vectors[position[earlier.id]])
+            score = float(matcher.claim_vector(claim.id) @ matcher.claim_vector(earlier.id))
             if score >= threshold:
                 index.add_premise(claim.id, earlier.id, score)
 
@@ -200,5 +210,5 @@ def _link_premises(index: Index, threshold: float) -> None:
 def link_index(index: Index, thresholds: Thresholds) -> None:
     matcher = PassageMatcher(index)
     _link_citations(index, matcher, thresholds.match)
-    _link_repetition(index, thresholds.similar)
-    _link_premises(index, thresholds.premise)
+    _link_repetition(index, matcher, thresholds.similar)
+    _link_premises(index, matcher, thresholds.premise)

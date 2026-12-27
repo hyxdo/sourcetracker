@@ -149,7 +149,7 @@ class Index:
         self.connection.execute("PRAGMA foreign_keys = ON")
 
     @classmethod
-    def create(cls, path: Path) -> "Index":
+    def create(cls, path: Path | str) -> "Index":
         connection = sqlite3.connect(path)
         connection.executescript(_SCHEMA)
         index = cls(connection)

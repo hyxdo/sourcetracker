@@ -321,3 +321,21 @@ def test_vectors_round_trip_through_sqlite(make_index, embedder):
     ids, vectors = index.claim_vectors()
     assert len(ids) == 1
     assert np.allclose(vectors[0], embedder.encode(["Alpha text sits here."])[0])
+
+
+def test_batched_repetition_matches_individual_queries_across_blocks(make_index):
+    from sourcetracker.link import PassageMatcher
+
+    # Skip alternating rows to exercise the mapping from queries to claim ids.
+    lines = [f"Survey {i} measured changes in the northern harbor." for i in range(135)]
+    index = make_index({"source": "\n\n".join(lines)})
+    matcher = PassageMatcher(index)
+    _, vectors = index.claim_vectors()
+    positions = list(range(0, len(lines), 2))
+    threshold = float((vectors @ vectors[0])[1])
+    actual = list(matcher.repetition_scores(positions, threshold))
+    assert [i for i, _ in actual] == positions
+    for i, scores in actual:
+        expected = vectors @ vectors[i]
+        np.testing.assert_allclose(scores, expected, atol=1e-6)
+        np.testing.assert_array_equal(scores >= threshold, expected >= threshold)

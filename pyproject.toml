@@ -18,6 +18,10 @@ embeddings = ["sentence-transformers>=3.0"]
 dev = ["pytest>=8"]
 app = ["streamlit>=1.37"]
 
+[project.urls]
+Repository = "https://github.com/hyxdo/sourcetracker"
+Issues = "https://github.com/hyxdo/sourcetracker/issues"
+
 [project.scripts]
 sourcetracker = "sourcetracker.cli:main"
 
