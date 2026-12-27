@@ -23,6 +23,17 @@ sourcetracker check examples/corpus
 
 Open `sourcetracker-report.html` in your browser. The report groups citations needing review, sources outside the corpus, candidate matches, source dependencies, and possible uncited repetition. It includes document passages and needs no server or persistent database.
 
+### Browser interface (optional)
+
+```bash
+pip install -e ".[app]"
+sourcetracker app
+```
+
+Choose Markdown or saved HTML documents, click **Check citations**, then review or download the report. The app runs on localhost, uses temporary files, and does not upload documents to a remote service. It accepts up to 30 files, 1 MB total and 2,000 parsed sentences. It does not fetch websites automatically.
+
+### Command line
+
 To check your own documents, put Markdown or saved HTML articles and their cited sources in a folder. Link to the source URL or document ID using Markdown links or `[@id]` markers.
 
 ```bash
@@ -99,6 +110,7 @@ A conclusion is a sentence opening with a phrase like "therefore" or "these find
 
 | Command | |
 |---|---|
+| `app` | Open the local browser interface |
 | `check CORPUS` | Generate a standalone HTML report with one command |
 | `build CORPUS` | Index a folder of Markdown and HTML articles |
 | `search QUERY` | Find passages and show who cites or repeats them |

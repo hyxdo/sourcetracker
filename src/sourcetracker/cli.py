@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import importlib.util
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from dataclasses import replace
@@ -268,6 +270,16 @@ def _cmd_label_template(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_app(args: argparse.Namespace) -> int:
+    if importlib.util.find_spec("streamlit") is None:
+        raise ValueError('Install the browser interface with pip install -e ".[app]".')
+    return subprocess.call([
+        sys.executable, "-m", "streamlit", "run",
+        str(Path(__file__).with_name("app.py")),
+        "--server.address", "localhost", "--browser.gatherUsageStats", "false",
+    ])
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sourcetracker",
@@ -280,6 +292,9 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument("--db", default=DEFAULT_DATABASE, help="index file (default: %(default)s)")
         sub.set_defaults(handler=handler)
         return sub
+
+    app = commands.add_parser("app", help="Open the local browser interface.")
+    app.set_defaults(handler=_cmd_app)
 
     build = command("build", _cmd_build, "Index a directory of Markdown and HTML articles.")
     build.add_argument("corpus")
@@ -343,5 +358,6 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 
