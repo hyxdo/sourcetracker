@@ -87,7 +87,7 @@ def fetch_html(url: str) -> bytes:
             except LookupError:
                 text = data.decode("utf-8", errors="replace")
             # The parser reads metadata, not scripts or external resources.
-            prefix = f'<meta property="og:url" content="{escape(current, quote=True)}">'
+            prefix = f'<meta name="sourcetracker:retrieved-url" content="{escape(current, quote=True)}">'
             return (prefix + text).encode("utf-8")
         finally:
             connection.close()
