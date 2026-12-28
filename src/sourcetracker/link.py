@@ -146,10 +146,10 @@ def _published_before(a: str | None, b: str | None) -> bool:
 def _link_repetition(index: Index, matcher: PassageMatcher, threshold: float) -> None:
     """Record text that resembles a claim where no citation path explains it."""
     claims = matcher.claims
-    citations = index.citations()
-    if not claims:
-        return
     published = {article.id: article.published for article in index.articles()}
+    if not claims or len(published) < 2:
+        return  # Only cross-article pairs can count as repetition.
+    citations = index.citations()
     edges = citation_edges(claims, citations)
     cited: dict[int, set[str]] = defaultdict(set)
     for citation in citations:

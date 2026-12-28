@@ -125,7 +125,8 @@ def render_report(index: Index) -> str:
     if unsupported:
         dependency.append('<h3>Conclusions without modeled support</h3><ul>' + ''.join(
             f'<li>{_e(articles[c.article_id].title)}: {_e(c.text)}</li>' for c in unsupported) + '</ul>')
-    risks = [r for r in graph.source_risks() if r.lost or r.weakened or r.claims_lost]
+    affected = {risk: items for risk, items in graph.source_impacts() if items or risk.claims_lost}
+    risks = sorted(affected, key=lambda risk: risk.sort_key())
     if risks:
         dependency.append('<h3>What if a source is removed?</h3>'
                           '<table><thead><tr><th>Source</th><th>Conclusions lose support</th>'
@@ -137,12 +138,11 @@ def render_report(index: Index) -> str:
                               f'<td>{risk.weakened}</td><td>{risk.claims_lost}</td></tr>')
         dependency.append('</tbody></table><p class="muted">*All sentences losing modeled support, including conclusions.</p>')
         for risk in risks:
-            impact = graph.impact([risk.source])
-            if not impact.conclusions:
+            if not affected[risk]:
                 continue
             title = articles[risk.source].title if risk.source in articles else risk.source
             dependency.append(f'<details><summary>View affected conclusions: {_e(title)}</summary><ul>')
-            for c in impact.conclusions:
+            for c in affected[risk]:
                 claim = claims[c.claim_id]
                 path = ' → '.join(articles[claims[i].article_id].title for i in c.path)
                 dependency.append(f'<li><strong>{_e(c.status.capitalize())}:</strong> {_e(claim.text)} '

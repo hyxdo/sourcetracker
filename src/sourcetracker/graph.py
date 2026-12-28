@@ -9,7 +9,7 @@ other never support anything, however many citations they contain.
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from .store import EXTERNAL, MATCHED, SELF, Index
@@ -48,6 +48,9 @@ class SourceRisk:
     lost: int
     weakened: int
     claims_lost: int
+
+    def sort_key(self) -> tuple[int, int, int, str]:
+        return (-self.lost, -self.weakened, -self.claims_lost, self.source)
 
 
 @dataclass
@@ -149,8 +152,9 @@ class SupportGraph:
 
     def impact(self, removed: Iterable[str]) -> Impact:
         """Compare the graph with and without the given sources."""
-        removed = frozenset(removed)
-        before = self.holding()
+        return self._impact(frozenset(removed), self.holding())
+
+    def _impact(self, removed: frozenset[str], before: set[int]) -> Impact:
         after = self.holding(removed)
         conclusions = []
         for claim in sorted(self.conclusions):
@@ -182,16 +186,18 @@ class SupportGraph:
         held = self.holding()
         return len(self._live(claim, held, frozenset())), claim in held
 
-    def source_risks(self) -> list[SourceRisk]:
-        """Rank sources by how much would fall if each one disappeared."""
-        risks = []
+    def source_impacts(self) -> Iterator[tuple[SourceRisk, list[ConclusionImpact]]]:
+        """Evaluate each removal once, sharing the intact graph across sources."""
+        before = self.holding()
         for source in self.sources():
-            impact = self.impact([source])
+            impact = self._impact(frozenset([source]), before)
             lost = sum(c.status == LOST for c in impact.conclusions)
             weakened = sum(c.status == WEAKENED for c in impact.conclusions)
-            risks.append(SourceRisk(source, lost, weakened, len(impact.claims_lost)))
-        risks.sort(key=lambda r: (-r.lost, -r.weakened, -r.claims_lost, r.source))
-        return risks
+            yield SourceRisk(source, lost, weakened, len(impact.claims_lost)), impact.conclusions
+
+    def source_risks(self) -> list[SourceRisk]:
+        """Rank sources by how much would fall if each one disappeared."""
+        return sorted((risk for risk, _ in self.source_impacts()), key=SourceRisk.sort_key)
 
 
 def reachable(edges: Mapping[str, Iterable[str]], starts: Iterable[str]) -> set[str]:

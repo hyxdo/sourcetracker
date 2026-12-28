@@ -339,3 +339,12 @@ def test_batched_repetition_matches_individual_queries_across_blocks(make_index)
         expected = vectors @ vectors[i]
         np.testing.assert_allclose(scores, expected, atol=1e-6)
         np.testing.assert_array_equal(scores >= threshold, expected >= threshold)
+
+
+def test_single_document_skips_pairwise_repetition(make_index, monkeypatch):
+    def unexpected(*args):
+        pytest.fail("no other articles to compare")
+
+    monkeypatch.setattr("sourcetracker.link.PassageMatcher.repetition_scores", unexpected)
+    index = make_index({"survey": REPEATED + " " + REPEATED})
+    assert index.similar_links() == []
