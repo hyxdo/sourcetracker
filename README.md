@@ -23,6 +23,33 @@ sourcetracker check examples/corpus
 
 Open `sourcetracker-report.html` in your browser. The report groups citations needing review, sources outside the corpus, candidate matches, source dependencies, and possible uncited repetition. It includes document passages and needs no server or persistent database.
 
+### Use SourceTracker in a Python project
+
+Install the offline checker with NumPy as its only required dependency.
+
+```bash
+python -m pip install git+https://github.com/hyxdo/sourcetracker.git
+```
+
+Pass filenames and UTF-8 bytes directly from your app. The filename stem becomes the default citation ID. The index stays in memory and closes when the block ends.
+
+```python
+from sourcetracker.documents import index_documents
+from sourcetracker.review import review_citations
+
+files = [
+    ("survey.md", b"Fish populations rose by 10 percent."),
+    ("brief.md", b"Fish populations rose by 30 percent [@survey]."),
+]
+with index_documents(files) as index:
+    review = review_citations(index, top_k=1)
+
+for item in review["citations"]:
+    print(item["stored_status"], item["claim"], item["target"])
+```
+
+The example flags the claim as `unmatched`. By default, the review queue returns up to 50 unmatched or external citations. Check `review["total"]` for the full count, adjust `limit` for larger queues, or pass `status="all"` to include candidate matches and self-citations. For a standalone HTML string, call `check_documents(files)` from `sourcetracker.documents`. Both helpers use the browser limits below and never follow links in your documents.
+
 ### Browser interface (optional)
 
 ```bash
@@ -30,7 +57,7 @@ pip install -e ".[app]"
 sourcetracker app
 ```
 
-Choose Markdown or saved HTML documents, or paste public HTTPS URLs (one per line). Click **Check citations**, then review or download the report. Only the URLs you enter are fetched; include cited sources as additional URLs or files. The app runs on localhost and uses temporary files. It accepts up to 30 documents, 3 MB total, 2,000 parsed sentences, and at most 10 URLs per check (1.5 MB per web response). It does not execute JavaScript, sign into sites, or bypass paywalls. If a page is unavailable, save a local copy and upload it. Relative web links are resolved against the page URL; redirects and canonical URLs can still cause unresolved source links.
+Choose Markdown or saved HTML documents, or paste public HTTPS URLs (one per line). Click **Check citations**, then review or download the report. Only the URLs you enter are fetched; include cited sources as additional URLs or files. The app runs on localhost and builds its index in memory. It accepts up to 30 documents, 3 MB total, 2,000 parsed sentences, and at most 10 URLs per check (1.5 MB per web response). It does not execute JavaScript, sign into sites, or bypass paywalls. If a page is unavailable, save a local copy and upload it. Relative web links are resolved against the page URL; redirects and canonical URLs can still cause unresolved source links.
 
 ### Command line
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from .evidence import METHODS, select_bundle
-from .link import PassageMatcher
+from .link import Match, PassageMatcher
 from .numeric import numerical_disagreement
 from .store import EXTERNAL, MATCHED, SELF, UNMATCHED, Index
 
@@ -54,9 +54,17 @@ def review_citations(
         candidates = []
         bundle = []
         if target is not None and citation.status != SELF:
-            if matcher is None:
-                matcher = PassageMatcher(index)
-            ranked = matcher.rank(matcher.claim_vector(claim.id), target.id)
+            # A matched citation already stores the winning passage and sentence.
+            if (
+                top_k == 1 and not bundle_size and citation.status == MATCHED
+                and citation.passage_id is not None and citation.evidence_claim_id is not None
+                and citation.score is not None
+            ):
+                ranked = [Match(citation.passage_id, citation.score, citation.evidence_claim_id)]
+            else:
+                if matcher is None:
+                    matcher = PassageMatcher(index)
+                ranked = matcher.rank(matcher.claim_vector(claim.id), target.id)
             for match in ranked[:top_k]:
                 passage = passages[match.passage_id]
                 evidence = claims[match.evidence_claim_id].text

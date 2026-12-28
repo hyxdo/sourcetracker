@@ -401,7 +401,11 @@ def parse_html(raw: str, path: Path) -> Article:
 
 
 def load_article(path: Path) -> Article:
-    raw = path.read_text(encoding="utf-8-sig")
+    return parse_article(path.read_text(encoding="utf-8-sig"), path)
+
+
+def parse_article(raw: str, path: Path) -> Article:
+    """Parse document text using the filename for the format and default id."""
     suffix = path.suffix.lower()
     if suffix in MARKDOWN_SUFFIXES:
         return parse_markdown(raw, path)
@@ -417,6 +421,12 @@ def load_corpus(directory: Path) -> list[Article]:
     suffixes = MARKDOWN_SUFFIXES | HTML_SUFFIXES
     paths = sorted(p for p in directory.rglob("*") if p.is_file() and p.suffix.lower() in suffixes)
     articles = [load_article(path) for path in paths]
+    validate_articles(articles)
+    return articles
+
+
+def validate_articles(articles: list[Article]) -> None:
+    """Reject ambiguous citation targets in a collection."""
     ids: dict[str, str] = {}
     urls: dict[str, str] = {}
     for article in articles:
@@ -430,5 +440,3 @@ def load_corpus(directory: Path) -> list[Article]:
             if key in urls:
                 raise ValueError(f"Two articles share the URL {article.url}: {urls[key]} and {article.path}")
             urls[key] = article.path
-    return articles
-

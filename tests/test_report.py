@@ -53,3 +53,27 @@ def test_report_escapes_untrusted_fields():
     assert "<script>" not in _e("<script>")
     assert "<a " not in _source("Bad", "javascript:alert(1)")
     assert "&quot;" in _source("Good", 'https://example.org/?q="x"')
+
+
+def test_report_evaluates_each_removed_source_once(make_index, monkeypatch):
+    from sourcetracker.graph import SupportGraph
+    from sourcetracker.report import render_report
+
+    index = make_index({
+        "survey": "Fish counts rose in the northern bay.",
+        "brief": "Fish counts rose in the northern bay [@survey]. "
+                 "Therefore fish counts in the northern bay merit monitoring.",
+    })
+    removals = []
+    holding = SupportGraph.holding
+
+    def counted(self, removed=frozenset()):
+        if removed:
+            removals.append(set(removed))
+        return holding(self, removed)
+
+    monkeypatch.setattr(SupportGraph, "holding", counted)
+    html = render_report(index)
+    assert removals == [{"survey"}]
+    assert "View affected conclusions" in html
+    assert "Therefore fish counts" in html
